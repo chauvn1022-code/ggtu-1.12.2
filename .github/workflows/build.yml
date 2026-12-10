@@ -1,0 +1,26 @@
+name: build
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -q GGTULegacy-1.12.2-source.zip
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 8
+      - name: Install Gradle 4.10.3
+        run: |
+          curl -sSL https://services.gradle.org/distributions/gradle-4.10.3-bin.zip -o /tmp/gradle.zip
+          unzip -q /tmp/gradle.zip -d "$HOME"
+          echo "$HOME/gradle-4.10.3/bin" >> "$GITHUB_PATH"
+      - name: Build
+        working-directory: ggtu-legacy
+        run: gradle setupCIWorkspace build --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GGTULegacy-jar
+          path: ggtu-legacy/build/libs/*.jar
