@@ -46,7 +46,17 @@ jobs:
             "https://bmclapi2.bangbang93.com/maven/net/minecraftforge/forge/$V/$F"
           )
           ok=0
+          # Uu tien file jar da commit san trong repo (Forge Maven da xoa file nay)
+          for p in "forge-userdev/$F" "ggtu-legacy/libs/$F" "$F"; do
+            if [ -f "$p" ] && unzip -tq "$p" >/dev/null 2>&1; then
+              echo "Dung file local: $p"
+              cp "$p" "$DIR/$F"
+              ok=1
+              break
+            fi
+          done
           for url in "${MIRRORS[@]}"; do
+            [ "$ok" = "1" ] && break
             echo "== Thu: $url"
             code=$(curl -sSL -A "Mozilla/5.0" --retry 3 --retry-delay 2 -o "$DIR/$F" -w "%{http_code}" "$url" || true)
             echo "HTTP $code"
